@@ -1,0 +1,19 @@
+
+{
+  "name": "cicd-automation-lab",
+  "version": "1.0.0",
+  "description": "Automated CI/CD pipeline using Jenkins and GitHub Actions",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node --check src/app.js && node --check server.js",
+    "test": "jest --runInBand"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "jest": "^30.0.0",
+    "supertest": "^7.1.0"
+  }
+}

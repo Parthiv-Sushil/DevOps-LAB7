@@ -1,0 +1,71 @@
+
+name: Node.js Task Management CI-CD
+
+on:
+  push:
+    branches:
+      - Main
+
+  pull_request:
+    branches:
+      - Main
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Application
+        run: npm run build
+
+      - name: Run Automated Tests
+        run: npm test
+
+  deploy:
+    name: Deployment Verification
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Start Application and Verify Health
+        run: |
+          PORT=3001 node server.js > app.log 2>&1 &
+          APP_PID=$!
+
+          trap 'kill $APP_PID 2>/dev/null || true' EXIT
+
+          for i in {1..15}; do
+            if curl --silent --fail http://localhost:3001/health; then
+              echo "Deployment verification successful!"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Application health check failed."
+          cat app.log
+          exit 1
